@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filipe Antivírus — Proteção total</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 56 14v18c0 15-10 25-24 30C18 57 8 47 8 32V14z' fill='%231a73e8'/%3E%3Cpath d='m22 32 7 7 14-15' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{ --blue:#1a73e8; --blue-h:#155ab8; --green:#188038; --green-bg:#e6f4ea; --red:#d93025; --red-bg:#fce8e6; --ink:#202124; --mut:#5f6368; --line:#e8eaed; --chip:#f1f3f4; --active:#e8f0fe; --active-ink:#1967d2; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ min-height:100%; }
+  body{ font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; background:#f6f8fc; color:var(--ink); -webkit-font-smoothing:antialiased; display:flex; flex-direction:column; }
+  button,input,select{ font:inherit; }
+  button{ cursor:pointer; }
+  .hidden{ display:none !important; }
+  .ico{ display:inline-block; width:20px; text-align:center; font-size:18px; vertical-align:-2px; }
+  .topbar{ height:62px; background:#fff; border-bottom:1px solid var(--line); padding:0 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:30; }
+  .brand{ display:flex; align-items:center; gap:10px; font-size:19px; font-weight:800; letter-spacing:-.3px; }
+  .brand .mark{ width:34px; height:34px; border-radius:10px; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:18px; }
+  .brand span{ color:var(--blue); }
+  .userchip{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--mut); font-weight:600; }
+  .btn{ background:var(--blue); color:#fff; border:none; border-radius:9999px; padding:10px 20px; font-size:13px; font-weight:700; transition:background .15s; }
+  .btn:hover{ background:var(--blue-h); }
+  .btn.out{ background:var(--chip); color:var(--active-ink); border:1px solid var(--line); }
+  .btn.out:hover{ background:var(--active); }
+  .btn.green{ background:var(--green); }
+  .btn.red{ background:var(--red); }
+  .btn.sm{ padding:7px 14px; font-size:12px; }
+  /* AUTH */
+  #scrAuth{ flex:1; display:grid; place-items:center; padding:28px 16px; }
+  .auth-box{ width:100%; max-width:420px; background:#fff; border:1px solid var(--line); border-radius:26px; padding:32px; box-shadow:0 8px 30px rgba(60,64,67,.1); }
+  .auth-logo{ width:64px; height:64px; border-radius:18px; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:32px; margin:0 auto 14px; }
+  .auth-box h1{ font-size:24px; font-weight:800; text-align:center; }
+  .auth-box .sub{ text-align:center; color:var(--mut); font-size:13px; margin:6px 0 20px; }
+  .tabs{ display:flex; background:var(--chip); border-radius:9999px; padding:4px; margin-bottom:18px; }
+  .tabs button{ flex:1; background:none; border:none; color:var(--mut); padding:9px; border-radius:9999px; font-size:13px; font-weight:700; }
+  .tabs button.active{ background:#fff; color:var(--active-ink); box-shadow:0 1px 3px rgba(60,64,67,.15); }
+  .inp{ width:100%; padding:13px 15px; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; background:#fff; color:var(--ink); outline:none; }
+  .inp:focus{ border-color:var(--blue); box-shadow:0 0 0 3px var(--active); }
+  .auth-box .btn{ width:100%; margin-top:4px; }
+  .msg{ min-height:20px; margin-top:10px; text-align:center; font-size:13px; font-weight:600; color:var(--red); }
+  .msg.ok{ color:var(--green); }
+  .hint{ margin-top:14px; font-size:12px; color:var(--mut); text-align:center; }
+  /* APP SHELL */
+  #scrApp{ flex:1; display:flex; max-width:1240px; width:100%; margin:0 auto; padding:22px 18px; gap:20px; }
+  .side{ width:230px; flex-shrink:0; background:#fff; border:1px solid var(--line); border-radius:20px; padding:14px; height:fit-content; }
+  .nav-btn{ width:100%; display:flex; align-items:center; gap:12px; padding:12px 16px; border:none; border-radius:9999px; background:none; color:var(--mut); font-size:14px; font-weight:600; text-align:left; margin-bottom:3px; }
+  .nav-btn:hover{ background:var(--chip); }
+  .nav-btn.active{ background:var(--active); color:var(--active-ink); font-weight:700; }
+  .main{ flex:1; min-width:0; }
+  .view h2{ font-size:22px; font-weight:800; margin-bottom:4px; }
+  .view .sub{ color:var(--mut); font-size:13px; margin-bottom:20px; }
+  .hero{ background:#fff; border:1px solid var(--line); border-radius:24px; padding:28px; display:flex; align-items:center; gap:26px; flex-wrap:wrap; margin-bottom:18px; box-shadow:0 1px 3px rgba(60,64,67,.06); }
+  .shield{ width:96px; height:96px; border-radius:50%; background:var(--green-bg); color:var(--green); display:grid; place-items:center; font-size:46px; flex-shrink:0; }
+  .shield.warn{ background:var(--red-bg); color:var(--red); }
+  .hero h3{ font-size:21px; font-weight:800; margin-bottom:6px; }
+  .hero p{ color:var(--mut); font-size:14px; margin-bottom:14px; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-bottom:18px; }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:20px; box-shadow:0 1px 2px rgba(60,64,67,.05); }
+  .card .big{ font-size:30px; margin-bottom:10px; }
+  .card h4{ font-size:15px; font-weight:800; margin-bottom:5px; }
+  .card p{ color:var(--mut); font-size:13px; margin-bottom:14px; line-height:1.4; }
+  .progress{ height:10px; background:var(--chip); border-radius:9999px; overflow:hidden; margin:14px 0 8px; }
+  .progress > div{ height:100%; width:0; background:var(--blue); border-radius:9999px; transition:width .18s linear; }
+  .status-line{ font-size:13px; color:var(--mut); }
+  .list{ list-style:none; margin-top:12px; }
+  .list li{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; font-size:13px; background:#fff; }
+  .badge{ padding:3px 9px; border-radius:9999px; font-size:11px; font-weight:700; }
+  .badge.ok{ background:var(--green-bg); color:var(--green); }
+  .badge.bad{ background:var(--red-bg); color:var(--red); }
+  .badge.info{ background:var(--active); color:var(--active-ink); }
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .toggle-row:last-child{ border-bottom:none; }
+  .switch{ width:44px; height:24px; border-radius:9999px; background:#bdc1c6; border:none; position:relative; transition:background .15s; flex-shrink:0; }
+  .switch::after{ content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s; }
+  .switch.on{ background:var(--green); }
+  .switch.on::after{ left:23px; }
+  .dl-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .dl-card{ text-align:center; }
+  .dl-card .big{ font-size:44px; }
+  footer{ padding:18px; text-align:center; color:var(--mut); font-size:12px; border-top:1px solid var(--line); background:#fff; }
+  #toast{ position:fixed; bottom:22px; right:22px; background:var(--ink); color:#fff; padding:12px 20px; border-radius:9999px; font-size:13px; font-weight:600; display:none; z-index:99; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  @media(max-width:760px){ #scrApp{ flex-direction:column; } .side{ width:100%; display:flex; overflow-x:auto; gap:6px; } .nav-btn{ width:auto; white-space:nowrap; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><div class="mark">🛡</div>Filipe<span>Antivírus</span></div>
+  <div class="userchip" id="topUser">FLDA · Prova de Aptidão Profissional</div>
+</div>
+
+<!-- AUTENTICAÇÃO -->
+<section id="scrAuth">
+  <div class="auth-box">
+    <div class="auth-logo">🛡</div>
+    <h1>Filipe Antivírus</h1>
+    <p class="sub">Proteção do dispositivo · FLDA</p>
+    <div class="tabs">
+      <button id="tLogin" class="active" onclick="authTab('login')">Entrar</button>
+      <button id="tReg" onclick="authTab('reg')">Registo</button>
+      <button id="tForgot" onclick="authTab('forgot')">Esqueci-me</button>
+    </div>
+    <form id="fLogin" onsubmit="return doLogin(event)">
+      <input id="lUser" class="inp" placeholder="Utilizador" autocomplete="username" required>
+      <input id="lPass" class="inp" type="password" placeholder="Palavra-passe" autocomplete="current-password" required>
+      <button class="btn">Entrar</button>
+    </form>
+    <form id="fReg" class="hidden" onsubmit="return doReg(event)">
+      <input id="rUser" class="inp" placeholder="Nome de utilizador (mín. 3)" minlength="3" required>
+      <input id="rEmail" class="inp" type="email" placeholder="Email" required>
+      <input id="rPass" class="inp" type="password" placeholder="Palavra-passe (mín. 4)" minlength="4" required>
+      <button class="btn">Criar conta</button>
+    </form>
+    <form id="fForgot" class="hidden" onsubmit="return doForgot(event)">
+      <input id="fUser" class="inp" placeholder="Utilizador" required>
+      <input id="fEmail" class="inp" type="email" placeholder="Email da conta" required>
+      <input id="fPass" class="inp" type="password" placeholder="Nova palavra-passe (mín. 4)" minlength="4" required>
+      <button class="btn">Redefinir palavra-passe</button>
+    </form>
+    <div id="authMsg" class="msg"></div>
+    <p class="hint">Conta de demonstração: <b>admin</b> / <b>admin</b> (guardada apenas neste navegador).</p>
+  </div>
+</section>
+
+<!-- APLICAÇÃO -->
+<section id="scrApp" class="hidden">
+  <aside class="side">
+    <button class="nav-btn active" data-view="dash" onclick="go('dash')"><span class="ico">🛡</span>Dashboard</button>
+    <button class="nav-btn" data-view="scan" onclick="go('scan')"><span class="ico">🔍</span>Verificação</button>
+    <button class="nav-btn" data-view="quar" onclick="go('quar')"><span class="ico">📦</span>Quarentena</button>
+    <button class="nav-btn" data-view="tools" onclick="go('tools')"><span class="ico">⚙️</span>Ferramentas</button>
+    <button class="nav-btn" data-view="dl" onclick="go('dl')"><span class="ico">⬇️</span>Descarregar</button>
+    <button class="nav-btn" onclick="logout()"><span class="ico">🚪</span>Terminar sessão</button>
+  </aside>
+
+  <div class="main">
+    <div id="v-dash" class="view">
+      <h2>Dashboard</h2>
+      <p class="sub">Estado de proteção em tempo real do Filipe Antivírus.</p>
+      <div class="hero">
+        <div id="shieldIcon" class="shield">✓</div>
+        <div style="flex:1;min-width:220px">
+          <h3 id="heroTitle">O dispositivo está protegido</h3>
+          <p id="heroText">Sem ameaças detetadas. Proteção em tempo real ativa.</p>
+          <button class="btn" onclick="startScan('quick')">▶ Verificação rápida</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="big">⚡</div><h4>Verificação Rápida</h4><p>Analisa os processos críticos e ficheiros recentes em poucos segundos.</p><button class="btn" onclick="startScan('quick')">Iniciar</button></div>
+        <div class="card"><div class="big">🔎</div><h4>Verificação Completa</h4><p>Analisa todo o sistema, aplicações e downloads à procura de ameaças.</p><button class="btn out" onclick="startScan('full')">Iniciar</button></div>
+        <div class="card"><div class="big">🧹</div><h4>Limpeza de Lixo</h4><p>Remove ficheiros temporários e caches não utilizados.</p><button class="btn out" onclick="cleanup()">Limpar agora</button></div>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:6px">Resultado da última análise</h4>
+        <div class="progress"><div id="barDash"></div></div>
+        <div id="statusDash" class="status-line">Pronto para verificar.</div>
+      </div>
+    </div>
+
+    <div id="v-scan" class="view hidden">
+      <h2>Verificação</h2>
+      <p class="sub">Escolhe o tipo de análise e acompanha o progresso.</p>
+      <div class="card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn" onclick="startScan('quick')">⚡ Rápida</button>
+          <button class="btn out" onclick="startScan('full')">🔎 Completa</button>
+          <button class="btn out" onclick="cleanup()">🧹 Limpeza</button>
+        </div>
+        <div class="progress"><div id="barScan"></div></div>
+        <div id="statusScan" class="status-line">Nenhuma análise em curso.</div>
+        <ul id="threatList" class="list"></ul>
+      </div>
+    </div>
+
+    <div id="v-quar" class="view hidden">
+      <h2>Quarentena</h2>
+      <p class="sub">Ficheiros isolados pelo Filipe Antivírus.</p>
+      <div class="card"><ul id="quarList" class="list"></ul></div>
+    </div>
+
+    <div id="v-tools" class="view hidden">
+      <h2>Ferramentas</h2>
+      <p class="sub">Ativa ou desativa as camadas de proteção.</p>
+      <div class="card">
+        <div class="toggle-row"><span>🛡 Proteção em tempo real</span><button class="switch on" data-k="real" onclick="toggle(this)"></button></div>
+        <div class="toggle-row"><span>🔥 Firewall</span><button class="switch on" data-k="fw" onclick="toggle(this)"></button></div>
+        <div class="toggle-row"><span>🌐 Proteção de navegador</span><button class="switch on" data-k="web" onclick="toggle(this)"></button></div>
+        <div class="toggle-row"><span>🔄 Atualizações automáticas</span><button class="switch on" data-k="upd" onclick="toggle(this)"></button></div>
+        <div class="toggle-row"><span>📢 Avisos e notificações</span><button class="switch" data-k="pop" onclick="toggle(this)"></button></div>
+      </div>
+    </div>
+
+    <div id="v-dl" class="view hidden">
+      <h2>Descarregar Filipe Antivírus</h2>
+      <p class="sub">Instaladores para Windows (.exe) e Android (.apk). Os ficheiros de instalação são publicados em Releases do GitHub; aqui podes descarregar o manifesto de instalação.</p>
+      <div class="dl-grid">
+        <div class="card dl-card"><div class="big">🪟</div><h4>Windows · EXE</h4><p>FilipeAntivirus-Setup.exe<br>Versão 1.0 · 64 bits</p>
+          <button class="btn" onclick="downloadStub('exe')">⬇ Descarregar EXE</button>
+          <p style="margin-top:10px"><a href="https://github.com/filipepereira411/filipe-antivirus/releases" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:none">Ver Releases no GitHub ↗</a></p>
+        </div>
+        <div class="card dl-card"><div class="big">🤖</div><h4>Android · APK</h4><p>FilipeAntivirus.apk<br>Versão 1.0 · Android 8+</p>
+          <button class="btn green" onclick="downloadStub('apk')">⬇ Descarregar APK</button>
+          <p style="margin-top:10px"><a href="https://github.com/filipepereira411/filipe-antivirus/releases" target="_blank" style="color:var(--blue);font-weight:600;text-decoration:none">Ver Releases no GitHub ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>Filipe Antivírus · PAP de Filipe Pereira · FLDA · <a href="backuper.html" style="color:var(--blue);text-decoration:none">Backuper</a></footer>
+<div id="toast"></div>
+
+<script>
+  const $=id=>document.getElementById(id);
+  const USERS='fa_users', SESSION='fa_session';
+  const getUsers=()=>{ try{return JSON.parse(localStorage.getItem(USERS))||[]}catch(e){return[]} };
+  const saveUsers=u=>{ try{localStorage.setItem(USERS,JSON.stringify(u))}catch(e){} };
+  (function seed(){ const u=getUsers(); if(!u.some(x=>x.u==='admin')){ u.push({u:'admin',p:'admin',email:'admin@filipeantivirus.pt'}); saveUsers(u); } })();
+  const authMsg=(t,ok)=>{ $('authMsg').textContent=t||''; $('authMsg').className='msg'+(ok?' ok':'') };
+  const toast=t=>{ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>e.style.display='none',2600); };
+  function authTab(t){
+    ['login','reg','forgot'].forEach(x=>{
+      $('f'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden',x!==t);
+      $('t'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t);
+    });
+    authMsg('');
+  }
+  function doLogin(e){
+    e.preventDefault();
+    const u=getUsers().find(x=>x.u===$('lUser').value.trim().toLowerCase() && x.p===$('lPass').value);
+    if(!u){ authMsg('Utilizador ou palavra-passe incorretos.'); return false; }
+    try{ sessionStorage.setItem(SESSION,u.u); }catch(err){}
+    $('lPass').value=''; authMsg(''); route(); return false;
+  }
+  function doReg(e){
+    e.preventDefault();
+    const us=getUsers(), name=$('rUser').value.trim().toLowerCase(), email=$('rEmail').value.trim().toLowerCase();
+    if(us.some(x=>x.u===name)){ authMsg('Esse utilizador já existe.'); return false; }
+    us.push({u:name,p:$('rPass').value,email}); saveUsers(us);
+    $('fReg').reset(); authTab('login'); authMsg('Conta criada! Já podes entrar.',true); return false;
+  }
+  function doForgot(e){
+    e.preventDefault();
+    const us=getUsers(), u=us.find(x=>x.u===$('fUser').value.trim().toLowerCase() && x.email===$('fEmail').value.trim().toLowerCase());
+    if(!u){ authMsg('Utilizador e email não coincidem.'); return false; }
+    u.p=$('fPass').value; saveUsers(us);
+    $('fForgot').reset(); authTab('login'); authMsg('Palavra-passe redefinida.',true); return false;
+  }
+  function logout(){ try{ sessionStorage.removeItem(SESSION); }catch(e){} go('dash'); route(); toast('Sessão terminada.'); }
+  function route(){
+    let name=null; try{ name=sessionStorage.getItem(SESSION); }catch(e){}
+    const u=getUsers().find(x=>x.u===name);
+    $('scrAuth').classList.toggle('hidden',!!u);
+    $('scrApp').classList.toggle('hidden',!u);
+    if(u){ $('topUser').innerHTML='🛡 '+u.u+' · <button class="btn out sm" onclick="logout()">Sair</button>'; }
+    else { $('topUser').textContent='FLDA · Prova de Aptidão Profissional'; }
+  }
+  function go(v){
+    document.querySelectorAll('.nav-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+    ['dash','scan','quar','tools','dl'].forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));
+  }
+  const SAMPLES=[
+    {name:'adware/FLDA-Promo.dll', risk:'Baixo'},
+    {name:'trojan/QHSafePopup.exe', risk:'Médio'},
+    {name:'pup/BrowserToolbar.crx', risk:'Baixo'}
+  ];
+  const quar=[];
+  function renderQuar(){
+    const l=$('quarList'); l.innerHTML='';
+    if(!quar.length){ l.innerHTML='<li style="color:var(--mut)">Nada em quarentena.</li>'; return; }
+    quar.forEach((t,i)=>{
+      const li=document.createElement('li');
+      li.innerHTML='<span>📦 '+t.name+' <span class="badge bad">'+t.risk+'</span></span>';
+      const box=document.createElement('span');
+      ['Restaurar','Eliminar'].forEach((label,j)=>{
+        const b=document.createElement('button'); b.className='btn out sm'; b.style.marginLeft='6px'; b.textContent=label;
+        b.onclick=()=>{ if(j===0){ quar.splice(i,1); toast('Restaurado: '+t.name); } else { quar.splice(i,1); toast('Eliminado: '+t.name); } renderQuar(); };
+        box.appendChild(b);
+      });
+      li.appendChild(box); l.appendChild(li);
+    });
+  }
+  function startScan(type){
+    const bar=type==='quick'?$('barDash'):$('barScan');
+    const st=type==='quick'?$('statusDash'):$('statusScan');
+    if(type!=='quick') go('scan');
+    bar.style.width='0%'; let p=0;
+    st.textContent=type==='quick'?'A analisar processos críticos…':'A analisar todo o sistema…';
+    const iv=setInterval(()=>{
+      p+=Math.floor(9+Math.random()*14); if(p>100)p=100;
+      bar.style.width=p+'%';
+      if(p>=100){
+        clearInterval(iv);
+        const found=type==='full'?SAMPLES:SAMPLES.slice(0,2);
+        found.forEach(t=>{ if(!quar.some(q=>q.name===t.name)) quar.push(t); });
+        const tl=$('threatList'); tl.innerHTML='';
+        found.forEach(t=>{
+          const li=document.createElement('li');
+          li.innerHTML='<span>⚠ '+t.name+' <span class="badge bad">'+t.risk+'</span></span><button class="btn red sm">Remover</button>';
+          li.querySelector('button').onclick=()=>{ li.remove(); toast('Movido para quarentena: '+t.name); };
+          tl.appendChild(li);
+        });
+        st.textContent='Concluído: '+found.length+' ameaça(s) detetada(s) e movidas para quarentena.';
+        if(type==='quick'){ $('statusScan').textContent=st.textContent; $('barScan').style.width='100%'; }
+        $('shieldIcon').className='shield warn'; $('heroTitle').textContent='Ameaças detetadas';
+        $('heroText').textContent=found.length+' item(ns) isolado(s) em quarentena.';
+        renderQuar(); toast('Verificação concluída.');
+      }
+    },180);
+  }
+  function cleanup(){
+    go('scan'); $('barScan').style.width='0%'; $('statusScan').textContent='A limpar ficheiros temporários…';
+    let p=0; const iv=setInterval(()=>{
+      p+=20; if(p>100)p=100; $('barScan').style.width=p+'%';
+      if(p>=100){ clearInterval(iv); $('statusScan').textContent='Limpeza concluída: 128 MB libertados.'; toast('Limpeza concluída.'); }
+    },160);
+  }
+  function toggle(b){ b.classList.toggle('on'); const on=b.classList.contains('on'); toast((b.parentElement.textContent.trim())+': '+(on?'ATIVO':'DESATIVADO')); }
+  function downloadStub(kind){
+    const isExe=kind==='exe';
+    const txt=[
+      'Filipe Antivírus — manifesto de instalação',
+      'Plataforma: '+(isExe?'Windows (.exe)':'Android (.apk)'),
+      'Versão: 1.0 · FLDA · Filipe Pereira',
+      'Repositório: https://github.com/filipepereira411/filipe-antivirus',
+      'Releases (binários): https://github.com/filipepereira411/filipe-antivirus/releases',
+      '',
+      'Este ficheiro é um manifesto de instalação. O instalador/binário real é publicado nas Releases do GitHub.'
+    ].join('\r\n');
+    const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=isExe?'FilipeAntivirus-Setup-EXE.txt':'FilipeAntivirus-APK.txt';
+    a.click(); URL.revokeObjectURL(a.href);
+    toast('Manifesto '+(isExe?'EXE':'APK')+' descarregado.');
+  }
+  route(); renderQuar();
+</script>
+</body>
+</html>
